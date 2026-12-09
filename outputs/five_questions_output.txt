@@ -1,0 +1,188 @@
+====================================================================
+SAMPLE DRIVING SCHOOL — AI BUSINESS ANALYST ASSISTANT REPORT
+Warehouse Backend: BIGQUERY
+Reference Date (from workbook 'about' sheet): 30 November 2026
+====================================================================
+
+QUESTION 1. How much revenue did each branch collect last month?
+[Backend: BIGQUERY | Verified Tools Used: get_branch_revenue_last_month]
+--------------------------------------------------------------------
+Based on the reference today date of **30 November 2026** (from the workbook `about` table), **last month** is **October 2026** (`2026-10-01` to `2026-10-31`). 
+
+The revenue collected by each branch last month, measured on a cash basis from successful payment transactions (`payments` table where `paid_date` falls in October 2026, with amounts converted to AED), is detailed below:
+
+### Branch Revenue Summary (October 2026)
+
+| Branch Code | Branch Name | City | Paid Txn Count | Gross Collected (AED) | Refunded (AED) | Net Collected (AED) | Failed Txn Count & Amount (AED) |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :--- |
+| **DXB02** | Deira | Dubai | 99 | 26,060.38 | 1,205.13 | **24,855.25** | 2 txn (436.14 AED) |
+| **DXB01** | Dubai Marina | Dubai | 109 | 25,532.18 | 328.13 | **25,204.05** | 2 txn (239.73 AED) |
+| **AUH01** | Khalifa City | Abu Dhabi | 91 | 22,906.32 | 453.90 | **22,452.42** | 2 txn (833.02 AED) |
+| **SHJ01** | Al Nahda | Sharjah | 85 | 19,066.96 | 1,480.69 | **17,586.27** | 1 txn (200.10 AED) |
+| **AJM01** | Al Rashidiya | Ajman | 50 | 12,368.57 | 223.97 | **12,144.60** | 2 txn (363.42 AED) |
+| **Total** | | | **434** | **105,934.41** | **3,691.82** | **102,242.59** | **9 txn (2,072.41 AED)** |
+
+### Accounting & Methodology Notes:
+1. **Cash Basis vs. Accrual:** Figures represent actual cash collections recorded in the `payments` table during October 2026. 
+2. **Gross vs. Net:** **Gross Collected** includes all successful payments (`status = 'paid'`). **Net Collected** deducts any refunds processed in October (`status = 'refunded'`).
+3. **Transaction Details:** Total successful payments across all branches numbered 434, yielding **105,934.41 AED** in gross revenue and **102,242.59 AED** in net revenue after accounting for **3,691.82 AED** in refunds.
+====================================================================
+
+QUESTION 2. How many registrations did each branch have last month, compared with the month before?
+[Backend: BIGQUERY | Verified Tools Used: get_branch_registrations_comparison]
+--------------------------------------------------------------------
+Based on the database records (with Today set to 30 November 2026), here is the branch-by-branch comparison of completed student registrations for last month (October 2026) versus the month before (September 2026).
+
+### Methodology & Scope
+* **Period definitions:** Last month = October 2026 (`2026-10-01` to `2026-10-31`); Month before = September 2026 (`2026-09-01` to `2026-09-30`).
+* **Metric:** Count of distinct completed student registrations (`registration_completed_date` recorded in the `students` table).
+* **Note:** There are 120 student records across the dataset with a NULL `registration_completed_date` (representing incomplete enrolments), which are excluded from these monthly counts.
+
+---
+
+### Branch Registrations Comparison (Sep 2026 vs. Oct 2026)
+
+| Branch Code | Branch Name | City | Sep 2026 Registrations | Oct 2026 Registrations | MoM Change | MoM % Change |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: |
+| **DXB01** | Dubai Marina | Dubai | 21 | 30 | +9 | +42.86% |
+| **DXB02** | Deira | Dubai | 23 | 21 | -2 | -8.70% |
+| **SHJ01** | Al Nahda | Sharjah | 19 | 16 | -3 | -15.79% |
+| **AUH01** | Khalifa City | Abu Dhabi | 20 | 15 | -5 | -25.00% |
+| **AJM01** | Al Rashidiya | Ajman | 7 | 11 | +4 | +57.14% |
+| **Total** | *Company-Wide* | — | **90** | **93** | **+3** | **+3.33%** |
+====================================================================
+
+QUESTION 3. What was our revenue last month?
+[Backend: BIGQUERY | Verified Tools Used: get_total_revenue_last_month, get_branch_revenue_last_month]
+--------------------------------------------------------------------
+As reference today in the `about` table is **30 November 2026**, "last month" refers to **October 2026 (2026-10-01 to 2026-10-31)**. 
+
+Because accounting definitions can vary between cash receipts, posted invoices, and earned service delivery (and subject to 5% VAT rules under **Student Handbook Section 6.1** and payment terms under **Section 6.3**), company-wide revenue for last month is presented across all three standard accounting lenses:
+
+### 1. Cash-Basis Revenue (Collected Payments)
+* **Gross Cash Collected (`status = 'paid'`):** **AED 105,934.41** (434 transactions)
+* **Refunds Processed (`status = 'refunded'`):** **AED 3,691.82** (15 transactions)
+* **Net Cash Collected:** **AED 102,242.59**
+
+*(Branch breakdown for Gross Cash Collected: Deira AED 26,060.38 | Dubai Marina AED 25,532.18 | Khalifa City AED 22,906.32 | Al Nahda AED 19,066.96 | Al Rashidiya AED 12,368.57)*
+
+### 2. Accrual-Basis Revenue (Posted Invoices in October 2026)
+* **Invoiced Net (Excl. VAT):** **AED 101,305.28**
+* **Invoiced VAT (5%):** **AED 5,065.29**
+* **Invoiced Gross (Incl. VAT):** **AED 106,370.57**
+* **Settled Invoiced Gross:** **AED 104,314.77**
+* **Outstanding Invoiced Amount:** **AED 2,055.80**
+
+### 3. Service Delivery Revenue (Completed Bookings in October 2026)
+* **Completed Sessions:** **411**
+* **Earned Session Revenue (Excl. VAT):** **AED 107,776.84**
+====================================================================
+
+QUESTION 4. Why are customers cancelling bookings at the branch with the most cancellations?
+[Backend: BIGQUERY | Verified Tools Used: analyze_top_cancellation_branch]
+--------------------------------------------------------------------
+### 1. Schema Limitation & Data Availability Notice
+The database tables (`bookings`, `payments`, `invoices`, `students`) **do not contain a cancellation reason column, qualitative feedback text, or cancellation timestamp**. Therefore, it is not possible from the data warehouse to report *why* customers chose to cancel (e.g., personal reasons, schedule conflicts, or illness). 
+
+However, we can analyze the exact quantitative patterns, service breakdowns, instructor correlations, and financial outcomes associated with cancellations at the branch with the highest volume.
+
+---
+
+### 2. Top Cancellation Branch Identification
+The branch with the most cancelled bookings is **Dubai Marina (`DXB01`)**:
+* **Total Bookings:** 2,737
+* **Cancelled Bookings:** 311
+* **Cancellation Rate:** 11.36%
+
+For comparison across all branches:
+* **Dubai Marina (`DXB01`):** 311 cancellations out of 2,737 bookings (**11.36%**)
+* **Deira (`DXB02`):** 276 cancellations out of 2,393 bookings (**11.53%**)
+* **Khalifa City (`AUH01`):** 224 cancellations out of 1,953 bookings (**11.47%**)
+* **Al Nahda (`SHJ01`):** 161 cancellations out of 1,468 bookings (**10.97%**)
+* **Al Rashidiya (`AJM01`):** 109 cancellations out of 919 bookings (**11.86%**)
+
+*(Note: While Al Rashidiya has a slightly higher percentage rate at 11.86%, Dubai Marina has the highest absolute volume of cancellations at 311).*
+
+---
+
+### 3. Quantitative Breakdown for Dubai Marina (`DXB01`)
+
+#### A. By Service Type
+* **Simulator:** 466 total bookings | 59 cancelled (**12.66%** cancellation rate)
+* **Theory:** 625 total bookings | 78 cancelled (**12.48%** cancellation rate)
+* **Practical:** 1,382 total bookings | 150 cancelled (**10.85%** cancellation rate)
+* **Road Test:** 264 total bookings | 24 cancelled (**9.09%** cancellation rate)
+
+#### B. By Instructor
+* **James Clark:** 539 total bookings | 76 cancelled (**14.10%** cancellation rate)
+* **Ricardo Jones:** 553 total bookings | 71 cancelled (**12.84%** cancellation rate)
+* **Trevor Henderson:** 562 total bookings | 64 cancelled (**11.39%** cancellation rate)
+* **Kevin Mendoza:** 539 total bookings | 53 cancelled (**9.83%** cancellation rate)
+* **Jamie Wolfe:** 544 total bookings | 47 cancelled (**8.64%** cancellation rate)
+
+#### C. Payment & Refund Outcomes for Cancelled Bookings
+* **No Payment Recorded:** 194 cancelled bookings
+* **Paid:** 69 cancelled bookings
+* **Refunded:** 53 cancelled bookings
+
+---
+
+### 4. Relevant Student Handbook Policies
+Student cancellation terms and refunds are governed by the following sections in the Student Handbook:
+* **Section 2.3:** Rescheduling between 24 and 48 hours before the start time is permitted twice per enrolment. Further requests in that window are treated as late cancellations under Section 3.
+* **Section 3.1:** Cancellation more than 48 hours before the scheduled start time results in a full refund of the lesson fee.
+* **Section 3.2:** Cancellation between 24 and 48 hours before the scheduled start time results in a 50% refund of the lesson fee.
+* **Section 3.3:** Cancellation less than 24 hours before the scheduled start time results in no refund due.
+* **Section 3.4:** Approved refunds are processed to the original payment method within 21 business days (cash refunds are prohibited).
+* **Section 3.5:** Package bookings are refunded pro rata on unused sessions, less a 10% administration fee on the unused balance.
+====================================================================
+
+QUESTION 5. Are branches pricing their sessions within the range our policy allows?
+[Backend: BIGQUERY | Verified Tools Used: audit_branch_pricing_policy]
+--------------------------------------------------------------------
+### Executive Summary: Pricing Policy Audit
+
+**Verdict:** **NO** — All 5 branches have out-of-policy pricing violations across their bookings, requiring regional approval under Student Handbook Section 6.2.
+
+Out of 9,470 total bookings analyzed across all branches, **221 bookings (2.33%)** fall outside the permitted pricing band. 
+
+---
+
+### Policy Framework (Student Handbook Section 6.2 & 6.6)
+* **Rule (Section 6.2):** *"Published fees are the standard rate. Branches may apply a seasonal or location adjustment of up to plus or minus 12 percent of the published rate. Any adjustment beyond that range requires regional approval."*
+* **2026 List Prices (Excl. VAT, Section 6.6):**
+  * **Theory Class (90 mins):** AED 185.00 (Permitted range: AED 162.80 – AED 207.20)
+  * **Practical Lesson (60 mins):** AED 245.00 (Permitted range: AED 215.60 – AED 274.40)
+  * **Simulator Session (45 mins):** AED 155.00 (Permitted range: AED 136.40 – AED 173.60)
+  * **Road Test (45 mins):** AED 615.00 (Permitted range: AED 541.20 – AED 688.80)
+
+---
+
+### Breakdown by Branch
+
+| Branch Code | Branch Name | Total Bookings | Within Policy | Below Min (< -12%) | Above Max (> +12%) | Total Violations | Violation Rate (%) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **DXB01** | Dubai Marina | 2,737 | 2,682 | 20 | 35 | 55 | 2.01% |
+| **DXB02** | Deira | 2,393 | 2,338 | 19 | 36 | 55 | 2.30% |
+| **AUH01** | Khalifa City | 1,953 | 1,906 | 15 | 32 | 47 | 2.41% |
+| **SHJ01** | Al Nahda | 1,468 | 1,425 | 24 | 19 | 43 | 2.93% |
+| **AJM01** | Al Rashidiya | 919 | 898 | 9 | 12 | 21 | 2.29% |
+| **Total** | | **9,470** | **9,249** | **87** | **134** | **221** | **2.33%** |
+
+---
+
+### Breakdown by Service Type
+
+| Service Type | List Price (AED) | Min Allowed (-12%) | Max Allowed (+12%) | Actual Min (AED) | Actual Max (AED) | Below Min Count | Above Max Count |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Practical** | 245.00 | 215.60 | 274.40 | 216.00 | 275.99 | 0 | 131 |
+| **Road Test** | 615.00 | 541.20 | 688.80 | 540.23 | 689.12 | 5 | 3 |
+| **Simulator** | 155.00 | 136.40 | 173.60 | 135.10 | 172.50 | 53 | 0 |
+| **Theory** | 185.00 | 162.80 | 207.20 | 162.00 | 206.97 | 29 | 0 |
+
+---
+
+### Key Recommendations for Management
+1. **Regional Approval Review:** Audit the 221 out-of-policy bookings to verify whether formal regional approvals were granted per Section 6.2.
+2. **System Controls:** Implement hard validation rules in the booking and invoicing system to prevent staff from discounting past -12% or surcharging past +12% without manager override credentials.
+====================================================================
